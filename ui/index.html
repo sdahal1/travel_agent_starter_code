@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Travel research lab</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Travel research lab</h1>
+      <p>Enter a destination and a question. Review the answer and its sources.</p>
+      <p id="mode">Checking the backend…</p>
+    </header>
+    <div class="workspace">
+      <form id="trip">
+        <h2>Plan a trip</h2>
+        <div class="pair">
+          <label>City or area <input name="area" value="York" required maxlength="100"></label>
+          <label>Country <input name="country" value="United Kingdom" required maxlength="100"></label>
+        </div>
+        <label class="confirmation"><input name="location_confirmed" type="checkbox" required> I confirm this is the place I mean.</label>
+        <div class="pair">
+          <label>Start date <input name="start_date" type="date" required></label>
+          <label>End date <input name="end_date" type="date" required></label>
+        </div>
+        <label>Budget <input name="budget" value="Moderate" required maxlength="120"></label>
+        <label>Interests <input name="interests" value="Museums" maxlength="200"></label>
+        <label>Dietary needs <input name="dietary_needs" maxlength="200"></label>
+        <label>Mobility preferences <input name="mobility_preference" maxlength="200"></label>
+        <label>Travel question <textarea name="question" required maxlength="500" rows="3">Find a museum café. Check opening hours and cite the venue.</textarea></label>
+        <button type="submit">Research my trip</button>
+      </form>
+      <section aria-labelledby="answer-title">
+        <h2 id="answer-title">Research result</h2>
+        <p id="state" role="status">Submit a trip to see a response.</p>
+        <p id="answer"></p>
+        <ul id="sources"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
