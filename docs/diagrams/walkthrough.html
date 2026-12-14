@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Travel lab visual walkthrough</title>
+<style>
+  :root { color-scheme:light dark; font: 100%/1.5 system-ui,sans-serif; }
+  [hidden] { display:none !important; }
+  body { max-width: 56rem; margin: auto; padding: 1rem; }
+  h1 { font-size: clamp(1.4rem,4vw,2rem); margin: .4rem 0; }
+  figure { margin: 1rem 0; } img { width: 100%; height: auto; display: block; }
+  figcaption { padding: .6rem 0; } nav { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
+  button { font:inherit; padding:.5rem .85rem; min-height: 44px; cursor:pointer; }
+  button:focus-visible,a:focus-visible { outline:3px solid #477bcd; outline-offset:3px; }
+</style>
+<main>
+<h1>Travel lab visual walkthrough</h1>
+<nav hidden aria-label="Diagram controls">
+  <button id="prev" type="button">Previous</button>
+  <span id="position" aria-live="polite"></span>
+  <button id="next" type="button">Next</button>
+  <button id="play" type="button">Play walkthrough</button>
+</nav>
+<figure><a href="edit-and-test.png"><img src="edit-and-test.png" width="1920" height="1236" alt="Learn the function in Fieldwork, edit workshop.py and check it with tests/test_workshop.py."></a>
+<figcaption>In lesson 4, the checkpoint calls your <code>enable_search</code> function and inspects the returned agent for a web search tool.</figcaption></figure>
+<figure><a href="browser-request.png"><img src="browser-request.png" width="1920" height="1236" alt="The browser posts to /api/plan. web.py validates the trip with profile_model.py and returns the example to the browser."></a>
+<figcaption>Run <code>python web.py</code> and submit a valid trip. The fixed café reply confirms that the browser and the local server exchanged data.</figcaption></figure>
+<figure><a href="live-research.png"><img src="live-research.png" width="1920" height="1236" alt="openai_web.py runs your workshop functions. tools.py collects source links and format_answer checks for both text and citations."></a>
+<figcaption>With live mode enabled, open a cited page and check whether it supports the claim for your trip dates. A missing citation leads to an uncertainty message.</figcaption></figure>
+</main>
+<script>
+  const figures = [...document.querySelectorAll("figure")];
+  const previous = document.querySelector("#prev"), next = document.querySelector("#next");
+  const play = document.querySelector("#play"), position = document.querySelector("#position");
+  let index = 0, timer;
+  function pause() {
+    clearInterval(timer);
+    timer = undefined;
+    play.textContent = "Play walkthrough";
+  }
+  function show(i) {
+    index = i;
+    figures.forEach((figure, n) => { figure.hidden = n !== i; });
+    previous.disabled = i === 0;
+    next.disabled = i === figures.length - 1;
+    position.textContent = "Diagram " + (i+1) + " of " + figures.length;
+    if (next.disabled) pause();
+  }
+  previous.onclick = () => { pause(); show(index - 1); };
+  next.onclick = () => { pause(); show(index + 1); };
+  play.onclick = () => {
+    if (timer) { pause(); return; }
+    if (next.disabled) show(0);
+    play.textContent = "Pause walkthrough";
+    timer = setInterval(() => show(index + 1), 12000);
+  };
+  document.querySelector("nav").hidden = false;
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+  show(0);
+</script>
+</html>
