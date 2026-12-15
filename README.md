@@ -153,27 +153,43 @@ python -m pytest -q
 
 ## Compare your work with a running solution
 
-**Using the ZIPs?** Keep the starter where you edit it. Extract the completed download into a second folder named `travel-solution`. Open its `workshop.py` side by side with yours. To try the completed form, stop your practice server with Ctrl+C and run `python web.py` from the solution folder with the lab environment active. Each folder keeps its own `.env`.
+The course offers a **starter ZIP** with the eight exercises and a **completed ZIP** with working functions. Extract the completed ZIP into a second folder named `travel-solution`. Open both copies of `workshop.py` side by side to inspect one function. To run the solution, stop your practice server with Ctrl+C, open a terminal in `travel-solution`, activate the lab environment, and run `python -m pytest -q tests/test_workshop.py`. Expect eight passing tests. This comparison needs no Git account.
 
-**Using Git?** A branch is a named version of the files. From the parent folder where you keep projects, get the eight unfinished functions and create your own practice branch. The Git edition also includes an offline SDK tour.
+### Put both versions on local Git branches
+
+A branch gives a version of your files a name. If you have Git 2.28 or newer, you can build both branches **on your computer** from those same downloads. First extract the starter ZIP again into a **new, untouched** folder named `travel-practice` next to `travel-solution`. Keep any folder containing your earlier work separate. Open a terminal in this new `travel-practice` and run `git status`. Continue only if Git says this is **not a git repository**. If you want to continue using a clone that already has both local branches, skip the setup and use the comparison command below.
+
+1. Create a branch containing the eight unfinished functions. Git tracks only `workshop.py` for this comparison. The app, tests and guides stay available in the folder.
+
+   ```sh
+   git init -b codex/starter
+   git add -- workshop.py
+   git commit -m "Save the untouched workshop starter"
+   ```
+
+2. Create the solution branch and copy in the completed function definitions. Run this only in your new untouched practice copy, after the first commit succeeds. Keep both extracted folders from the same pair of downloads.
+
+   ```sh
+   git switch -c codex/solution
+   python -c "from shutil import copyfile; copyfile('../travel-solution/workshop.py', 'workshop.py')"
+   git add -- workshop.py
+   git commit -m "Save the completed workshop solution"
+   git switch -c my-lab codex/starter
+   ```
+
+3. You are now on `my-lab` with the eight exercises. Edit one function here. To inspect the working file while keeping your edits open, run `git show codex/solution:workshop.py`. Press `q` if Git opens a pager.
+
+To try the entire completed workshop temporarily, first save your work on `my-lab`. Run these commands one at a time. After the solution’s eight tests pass, switch back and check that your own edits are visible.
 
 ```sh
-git clone --branch codex/starter https://github.com/sdahal1/travel_agent_starter_code.git travel-practice
-cd travel-practice
-git switch -c my-lab
-```
-
-To inspect the completed functions while keeping your edits open, run `git show origin/codex/solution:workshop.py`. Press `q` if Git opens a pager. To switch the entire folder temporarily, first save your file and commit your work on `my-lab`. Stage only the file you edited.
-
-```sh
-git add workshop.py
+git add -- workshop.py
 git commit -m "Save my workshop checkpoint"
-git switch --detach origin/codex/solution
+git switch codex/solution
 python -m pytest -q tests/test_workshop.py
 git switch my-lab
 ```
 
-The solution check should pass all eight workshop tests with the environment active. Returning to `my-lab` restores your saved code. If Git asks for a name or email on your first commit, use the read-only `git show` command above until you have configured Git.
+If Git asks for a name or email on your first commit, configure Git’s author identity for this local project or use the side-by-side ZIP comparison. The key in your ignored `.env` belongs to your local project and stays out of these commits.
 
 ## How the app works, file by file
 
