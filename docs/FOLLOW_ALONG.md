@@ -9,6 +9,8 @@ trace the functions one lesson at a time.
 
 For the live track, [configure your OpenAI project in lesson 1](../README.md#connect-your-own-project-in-lesson-1), then return there after lesson 2 to run your own first turn. [Compare your working file with the solution](../README.md#compare-your-work-with-a-running-solution).
 
+[Trace the SDK import and its first caller](../README.md#where-does-agent-come-from) before editing lesson 1.
+
 ## How to use a checkpoint
 
 Work in `workshop.py`, in the same folder as `tests/`, with your virtual environment active. Keep the supplied imports and all eight function signatures. For each lesson, predict the result, try the task, and run the named test. Open the worked answer for a hint or comparison. If using a terminal Markdown viewer that shows all code by default, stop reading at **Worked answer** until you've tried the task.
