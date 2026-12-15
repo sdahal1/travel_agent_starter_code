@@ -80,13 +80,29 @@ From your project folder, with the Python environment active, check the two sett
 python -c "import os; from dotenv import load_dotenv; load_dotenv('.env'); print('Settings present' if all(os.getenv(k) for k in ('OPENAI_API_KEY','OPENAI_MODEL')) else 'Check .env')"
 ```
 
-After completing **lessons 1 and 2**, send one fictional question through your own `make_researcher` and `run_turn` functions. This command works in PowerShell, bash and zsh. Run it once when you are ready to use your API project:
+After completing **lessons 1 and 2**, you can send one fictional question through your own `make_researcher` and `run_turn`. From the starter folder, start Python with your project settings:
 
 ```sh
-python -m dotenv -f .env run -- python -c "import asyncio, os; from workshop import make_researcher, run_turn; agent = make_researcher(os.environ['OPENAI_MODEL']); result = asyncio.run(run_turn(agent, [{'role':'user','content':'Ask me one short question about my trip to York.'}])); print(result.final_output)"
+python -m dotenv -f .env run --no-override -- python
 ```
 
-Expect a new reply about the trip. Exact wording varies. A passing offline test checks your Python function. A live reply also establishes that the key and model worked for this request. At this stage your researcher has no search tool. After lesson 7, send a dated venue question in the live browser and inspect the supporting link.
+At the `>>>` Python prompt, enter these lines. The `asyncio.run` line sends one billable request. The last line displays the reply.
+
+```python
+import asyncio
+import os
+from workshop import make_researcher
+from workshop import run_turn
+
+model = os.environ["OPENAI_MODEL"]
+agent = make_researcher(model)
+question = "Ask me for my trip dates."
+turn = run_turn(agent, question)
+result = asyncio.run(turn)
+print(result.final_output)
+```
+
+Expect a generated question about your trip dates. Exact wording varies. Enter `exit()` to return to your terminal. A passing offline test checks your Python function. A live reply also establishes that your key and model worked for this request. At this stage your researcher has no search tool. After lesson 7, send a dated venue question in the live browser and inspect the supporting link.
 
 If the command reports `NotImplementedError`, finish the first two checkpoints. For an authentication error, ask the key skill to check the project and local configuration. For a quota or model-access error, check billing and model access for that project. You can still complete the offline checkpoints.
 
