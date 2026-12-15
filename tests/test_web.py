@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
-from openai_web import live_answer
-from profile_model import TravelerProfile
+from travel_lab.providers.openai_web import live_answer
+from travel_lab.profile_model import TravelerProfile
 from web import answer_request, fixture_answer
 
 
@@ -40,7 +40,7 @@ def test_openai_browser_flow_sends_profile_and_returns_provider_citations(monkey
                                raw_responses=[SimpleNamespace(output=[item])])
 
     monkeypatch.setenv("OPENAI_MODEL", "offline-model")
-    monkeypatch.setattr("openai_web.run_turn", simulated_turn)
+    monkeypatch.setattr("travel_lab.providers.openai_web.run_turn", simulated_turn)
     result = live_answer("Museum?", TravelerProfile.model_validate(trip_data()))
     assert result["mode"] == "openai"
     assert result["sources"] == [{"title": "Museum", "url": "https://example.com/museum"}]

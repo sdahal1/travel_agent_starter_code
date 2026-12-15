@@ -1,10 +1,10 @@
 from datetime import date
 import pytest
 from pydantic import ValidationError
-from profile_model import TravelerProfile, TravelReport
-from tools import event_fits, preparation_followup
-from evaluator import evaluate
-from travel_agent import build_agent
+from travel_lab.profile_model import TravelerProfile, TravelReport
+from travel_lab.tools import event_fits, preparation_followup
+from travel_lab.evaluator import evaluate
+from travel_lab.travel_agent import build_agent
 
 def test_profile_rejects_reversed_dates():
     with pytest.raises(ValidationError):
@@ -31,7 +31,7 @@ def test_evaluator_detects_missing_sources():
     assert len(evaluate(report)) == 2
 
 def test_missing_location_and_dates_are_questions():
-    from profile_model import clarification_questions
+    from travel_lab.profile_model import clarification_questions
     questions = clarification_questions({"area": "Springfield"})
     assert len(questions) == 4
     assert any("country" in q.lower() for q in questions)

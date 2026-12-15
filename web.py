@@ -7,9 +7,10 @@ from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from dotenv import load_dotenv
 from pydantic import ValidationError
 
-from profile_model import TravelerProfile, clarification_questions
+from travel_lab.profile_model import TravelerProfile, clarification_questions
 
 ROOT = Path(__file__).parent
 ASSETS = {
@@ -111,9 +112,10 @@ def main():
     args = parser.parse_args()
     answer = fixture_answer
     if args.live:
+        load_dotenv(ROOT / ".env")
         if not os.getenv("OPENAI_API_KEY") or not os.getenv("OPENAI_MODEL"):
-            parser.error("--live requires OPENAI_API_KEY and OPENAI_MODEL in this terminal")
-        from openai_web import live_answer
+            parser.error("--live requires OPENAI_API_KEY and OPENAI_MODEL in .env or the environment")
+        from travel_lab.providers.openai_web import live_answer
         answer = live_answer
     port = int(os.getenv("PORT", "8000"))
     with ThreadingHTTPServer(("127.0.0.1", port), partial(LabHandler, answer=answer)) as server:

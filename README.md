@@ -1,188 +1,316 @@
-# Build the Fieldwork travel assistant
+# Fieldwork travel assistant lab
 
-Build one Python project across eight lessons: configure a researcher, send a turn, pass a traveler profile, add search, preserve food/date rules, format cited answers, and retain a reply for a follow-up. Start with the fixture UI and offline tests; live research is a separate optional step.
+**By the end, you can explain a tool call and show exactly what the agent receives on a follow-up.** A traveler visiting York has two questions. Does a museum tour fit the trip dates? Will the museum be open on a holiday? Python can calculate the first answer. The second needs evidence that covers the actual day.
 
-## Choose the right download
+**Practice starter.** The eight functions in `workshop.py` are yours to implement.
+After setup, run `python sdk_lab.py` to see a working tool call. Then begin
+lesson 1 in `docs/FOLLOW_ALONG.md`. Its checkpoint raises `NotImplementedError` until you
+implement `make_researcher`. The live browser and Bedrock examples use the workshop
+functions you build in the lessons.
 
-- **`travel-assistant-starter.zip`**: use this to follow the lessons. `workshop.py` contains eight unfinished functions.
-- **`travel-assistant.zip`** or the repository's `content/travel-assistant/` directory: completed reference code. Use it to compare or recover, not as proof you completed the exercises.
+Start with [Python setup](#set-up-your-computer), then [watch a tool run](#watch-the-sdk-call-a-python-tool) and [try the follow-up](#what-does-the-next-question-receive). Both exercises run on your computer without an API key. Set up your API project in lesson 1 and try your own first turn after lesson 2. [Connect your project](#connect-your-own-project-in-lesson-1) · [Optional Amazon Bedrock extension](#run-with-amazon-bedrock).
 
-Extract the starter **once** into a folder such as `fieldwork-travel-lab`. Keep using that folder through lesson 8. Do not unzip a fresh starter over your work between lessons. Use the Fieldwork download for this course; the linked [GitHub starter repository](https://github.com/sdahal1/travel_agent_starter_code) is not required.
+## Set up your computer
 
-You can read the three diagrams alongside the steps below. After extracting the ZIP, open the [visual walkthrough](docs/diagrams/walkthrough.html) in your browser to step through them or play them in sequence.
+You'll need Python 3.11 or newer, a terminal, a text editor, a browser, and internet access for the initial package installation. Python 3.11 is a tested choice for the pinned packages. [Download Python](https://www.python.org/downloads/).
 
-## What you need
+1. If you downloaded a ZIP, extract it first. Open the folder containing **this README**, `web.py`, and `requirements.txt` in your editor. In VS Code, choose **Terminal → New Terminal**. Run `ls` to check that those files appear. Run all commands below from this folder.
+2. Create a **virtual environment** called `.venv`. It gives this project its own Python packages. Use the block for your operating system.
 
-- **Python 3.11 or newer**, with `pip` and the built-in `venv` module. Use the supplied dependency versions together; a newer interpreter is not a guarantee that every dependency supports it.
-- A terminal, an editor and a web browser. A coding assistant is optional.
-- Internet access to install dependencies initially. The fixture UI and checkpoint tests then work without an API key or AWS project.
-
-You do **not** need Node.js, npm, Finch, or the Fieldwork LMS source to run this lab. `requirements.txt` pins the direct packages; `requirements.lock` records the full environment. Do not upgrade `openai-agents` or `openai` independently while following these lessons.
-
-## 1. Open the correct folder
-
-Open the extracted folder in your editor. Open its terminal, or use `cd` to enter it. The folder you run commands from must contain these files directly:
-
-```text
-fieldwork-travel-lab/
-├── README.md
-├── FOLLOW_ALONG.md       # exact solutions and checks for all eight steps
-├── requirements.txt
-├── requirements.lock
-├── workshop.py          # the only file you change for lessons 1–8
-├── web.py               # local browser server
-├── openai_web.py        # optional live wiring; leave supplied code intact
-├── profile_model.py     # supplied validation
-├── tools.py             # supplied evidence helpers
-├── ui/                  # supplied browser interface
-└── tests/               # supplied offline checks
-```
-
-If using this repository rather than a ZIP, run `cd content/travel-assistant` from the repository root. That folder contains completed code. Terminal commands go in the terminal; Python function examples go in `workshop.py`; English Challenge prompts go in the LMS or your coding assistant. Never paste shell commands into a Python file.
-
-## 2. Create your Python environment
-
-A virtual environment keeps this project's packages separate from other Python projects. Choose the commands for your system.
-
-### macOS / Linux
+**macOS or Linux**
 
 ```sh
 python3 --version
-# Continue only if this is Python 3.11 or newer.
 python3 -m venv .venv
 source .venv/bin/activate
-python --version
-python -m pip install -r requirements.txt -c requirements.lock
 ```
 
-If `python3` is older, install a supported Python first, then use that interpreter (for example `python3.11`) to create `.venv`. Installing packages does not upgrade the interpreter inside an existing environment.
+If the version check shows a Python older than 3.11, install Python 3.11 and use `python3.11` in the first two commands.
 
-### Windows PowerShell
+**Windows PowerShell**
 
 ```powershell
 py -3.11 --version
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python --version
-python -m pip install -r requirements.txt -c requirements.lock
 ```
 
-If you installed another supported version, substitute it for `-3.11`. If PowerShell blocks activation, do not change system policy just for the course. Use the environment's interpreter directly:
+If you installed another supported version, use that version in place of `-3.11`. If PowerShell blocks activation, use `.\.venv\Scripts\python.exe` in place of `python` in the commands below.
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt -c requirements.lock
-.\.venv\Scripts\python.exe web.py
-# For each later command, replace python with .\.venv\Scripts\python.exe.
-```
-
-### Check the installation
+**Install and check the packages** on either system. The two requirements files keep the class on the same package versions.
 
 ```sh
-python -c "import sys; print(sys.executable); assert sys.version_info >= (3, 11), 'Python 3.11+ required'"
+python -m pip install -r requirements.txt -c requirements.lock
 python -m pip check
-python -c "from agents import Agent, Runner, WebSearchTool; print('SDK imports OK')"
 ```
 
-The interpreter path should point inside your project's `.venv`. Expect `No broken requirements found.` and `SDK imports OK`. These checks do not call a model. Activate `.venv` again whenever you open a new terminal, or use its Python executable directly.
+Expect `No broken requirements found.` When you open a new terminal, return to the lab folder and repeat the activation command for your system.
 
-## 3. Confirm the browser connection
-
-From the lab folder, with the environment active:
+## Check the browser connection (optional)
 
 ```sh
 python web.py
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000), confirm York as the destination and select **Research my trip**. The browser sends your question and profile together. Follow the arrows to see why you can try the form before writing any lesson code.
+1. Leave that terminal running and open [the travel form](http://127.0.0.1:8000).
+2. Keep the prefilled York trip and dates. Check **I confirm this is the place I mean**, then select **Research my trip**.
+3. Look for **Example data — not live results** and the fictional museum café answer. Change the question and submit again. The same reply is expected because this mode uses a *fixture*, a fixed example that lets you test the form without a model.
 
-![The form sends the question and profile to POST /api/plan. The local server validates the trip, returns a fixed fictional café reply, and the browser displays it.](docs/diagrams/browser-request.png)
+Press **Ctrl+C** in the terminal to stop the server before the SDK exercise. To see the example as a structured report in the terminal, run `python main.py`. It prints a JSON travel report followed by `{"evaluation_findings": []}`.
 
-The fields and submit button live in [ui/index.html](ui/index.html). [ui/style.css](ui/style.css) lays out the form and result beside each other on a wide screen. [ui/app.js](ui/app.js) sends the request and displays the reply. On the server, [web.py](web.py) uses [profile_model.py](profile_model.py) to check the trip. For example, if the end date precedes the start date, the server returns an error for the form to display. A valid trip reaches `fixture_answer()`, which supplies the fictional café text.
+## Connect your own project in lesson 1
 
-**Try it.** Change the question and submit again. Expect the same café answer under **Example data — not live results**. That confirms the local round trip. To check a change to your Python function, use its lesson test below.
+A live turn sends your sample question to the OpenAI API and may incur a charge on your API project. For the live track you need project API access, billing or credits, and a model your project can use. The travel form in example mode and every lesson checkpoint run offline.
 
-Press Ctrl+C to stop the server before running checkpoints in the same terminal. You can also open a second terminal in the same folder and activate the same environment.
+1. Open the folder that contains `workshop.py` in Codex. Install **OpenAI Developers** from the Codex plugin directory and connect **OpenAI Platform** when prompted. The starter includes two small project skills under `.agents/skills/` that guide Codex to the official plugin workflows.
+2. Create `.env` next to `workshop.py` **if you do not already have one**. Copy `.env.example` using `cp .env.example .env` (macOS/Linux) or `Copy-Item .env.example .env` (PowerShell). Keep the example’s `OPENAI_MODEL` or choose an accessible Responses model with hosted web search for the later browser activity.
+3. In Codex, send the first prompt below. When asked, choose an existing key or secure creation in your own OpenAI project. Confirm the local destination `.env` and variable `OPENAI_API_KEY`. Keep its value out of the LMS, messages and Git.
 
-## 4. Complete one function per lesson
+> Use $openai-platform-api-key for this local travel lab. Help me configure my own OpenAI project in the ignored .env beside workshop.py. Ask before creating or writing a key. Confirm whether both settings are present without showing their values.
 
-In the starter, [workshop.py](workshop.py) holds the eight functions you implement. Each checkpoint in [tests/test_workshop.py](tests/test_workshop.py) calls one function and checks an observable result. For example, lesson 4 checks that `enable_search` returns a researcher with a web search tool and leaves the original agent’s tools alone.
+For a concept or checkpoint question, the other skill connects your prompt to the SDK workflow and your current function. Try this in lesson 1:
 
-![Study a lesson, replace the matching function in workshop.py, and run its checkpoint. The lesson 4 example selects step_04 and expects one passing test.](docs/diagrams/edit-and-test.png)
+> Use $agents with the Python Agents SDK. Read make_researcher and its step_01 test. Explain what constructing an Agent does and which operation later contacts the model. Give me a hint and let me write the function.
 
-When you reach lesson 4, run its checkpoint from the project folder.
+Without Codex, use your OpenAI Platform project’s API key page and enter the key directly in the local `.env` file. [OpenAI API keys](https://platform.openai.com/api-keys)
+
+From your project folder, with the Python environment active, check the two settings without displaying them:
 
 ```sh
-python -m pytest -q tests/test_workshop.py -k step_04
+python -c "import os; from dotenv import load_dotenv; load_dotenv('.env'); print('Settings present' if all(os.getenv(k) for k in ('OPENAI_API_KEY','OPENAI_MODEL')) else 'Check .env')"
 ```
 
-Start with lesson 1. The [eight-step follow-along guide](FOLLOW_ALONG.md) gives the exact function, commented solution and test command for each lesson.
-
-For **every lesson**:
-
-1. Keep your previous completed functions. Find the named function in `workshop.py`.
-2. In Standard, study the worked example. In Challenge, write a plan or attempt the blanks before revealing the solution. LMS drafts are saved in your browser; they do **not** update files on your computer.
-3. Transfer the completed Python to `workshop.py`. A full example beginning with `def` or `async def` replaces the **entire matching function**, including its old header, TODO comment and `raise NotImplementedError(...)`. Do not paste a second function inside the old function. Keep the imports and every other function.
-4. Save the file. Run that lesson's checkpoint from the lab folder. Expect **one passing test**; other tests are deselected, not passed.
-5. Run the cumulative check listed in FOLLOW_ALONG.md to ensure earlier work still passes. Continue only after fixing a failing checkpoint.
-
-Before implementation, `NotImplementedError: Lesson N` is expected for that lesson. Do not remove or weaken the tests to make a checkpoint pass. Compare your function with the commented solution and the assertion that failed.
-
-A coding assistant is optional. Give it a narrow task:
-
-> Read README.md, FOLLOW_ALONG.md and tests/test_workshop.py. Explain the current lesson's function, then help me implement only that function in workshop.py. Preserve completed functions and imports. Run its offline checkpoint and the cumulative checks. Do not make live API calls or edit tests.
-
-## 5. Check the finished project
-
-After lesson 8, from the same lab folder:
+After completing **lessons 1 and 2**, send one fictional question through your own `make_researcher` and `run_turn` functions. This command works in PowerShell, bash and zsh. Run it once when you are ready to use your API project:
 
 ```sh
-python -m compileall -q workshop.py
+python -m dotenv -f .env run -- python -c "import asyncio, os; from workshop import make_researcher, run_turn; agent = make_researcher(os.environ['OPENAI_MODEL']); result = asyncio.run(run_turn(agent, [{'role':'user','content':'Ask me one short question about my trip to York.'}])); print(result.final_output)"
+```
+
+Expect a new reply about the trip. Exact wording varies. A passing offline test checks your Python function. A live reply also establishes that the key and model worked for this request. At this stage your researcher has no search tool. After lesson 7, send a dated venue question in the live browser and inspect the supporting link.
+
+If the command reports `NotImplementedError`, finish the first two checkpoints. For an authentication error, ask the key skill to check the project and local configuration. For a quota or model-access error, check billing and model access for that project. You can still complete the offline checkpoints.
+
+## Watch the SDK call a Python tool
+
+A traveler will be in York from **May 10 through May 12, 2027**. A fictional museum offers a tour on May 12. Predict whether the tour fits, including what should happen on the last day of the trip.
+
+```sh
+python sdk_lab.py
+```
+
+Read the run from top to bottom. The model is scripted so everyone sees the same exchange. The **runner** is the real OpenAI Agents SDK component that passes messages between the model and tools.
+
+1. The scripted model requests the date-checking tool and supplies the tour date, trip start, and trip end. Find May 12 among the arguments.
+2. The runner calls the registered Python function on your computer. Its result says the tour fits. In [tools.py](travel_lab/tools.py), the comparison includes both ends of the trip.
+3. The runner gives the result back to the scripted model. Its second step produces the answer you see. One traveler question took two model steps.
+
+Compare the last four lines of your run with this output.
+
+```text
+Tool request: check_tour_date {"event_date": "2027-05-12", "start": "2027-05-10", "end": "2027-05-12"}
+Tool returned: True
+Scripted model steps: 2
+Final answer: The tour on 2027-05-12 fits inside your trip.
+```
+
+This establishes that the date fits the trip. Confirming that a museum actually offers a tour that day would require a dated source.
+
+**Change one input.** Move the tour one day later. Predict which argument, tool result, and final answer will change, then check them.
+
+```sh
+python sdk_lab.py --tour-date 2027-05-13
+```
+
+Look for `Tool returned: False` on May 13. Open [sdk_lab.py](sdk_lab.py) and locate `@function_tool`, which exposes a Python function to the model. Then find the agent's `tools` list. The list shows which tools are available. The call and returned value in your terminal show which tool actually ran. The [scripted model](travel_lab/scripted_travel_model.py) supplies the example requests and uses the tool result to select its final sentence.
+
+## What does the next question receive?
+
+Imagine the traveler now asks **“What about the next day?”** What date would you use if that sentence were the only message you received?
+
+```sh
+python sdk_lab.py --history
+```
+
+Compare the input lists printed for the same follow-up. With the question alone, the scripted model asks which trip and tour date you mean. With the history, it can request a check for May 13. Find the message with the trip dates, the earlier question, and the exact assistant reply. In the final example, the earlier reply expressed uncertainty. Which words carry over? What date does the traveler still need to supply?
+
+This is how the interactive Bedrock chat remembers a conversation: the application sends earlier messages again. The browser sends a fresh profile and question each time. You can observe the difference here without setting up either live provider.
+
+## Practice the eight lessons
+
+Open [FOLLOW_ALONG.md](docs/FOLLOW_ALONG.md) for the lesson tasks, worked answers, and checkpoint commands. Start with `make_researcher()`. Predict what an agent definition supplies before running its checkpoint. In the practice starter, complete each function as you reach it.
+
+```sh
+python -m pytest -q tests/test_workshop.py -k step_01
+```
+
+Once step 1 is complete, expect one passing test. After lesson 8, run all eight checkpoints and then the full suite. The full suite includes the SDK tool exercise and simulated provider responses. [Visual walkthrough of the browser and lessons](docs/diagrams/walkthrough.html).
+
+```sh
 python -m pytest -q tests/test_workshop.py
 python -m pytest -q
 ```
 
-Expect all eight workshop checkpoints to pass, then the full offline suite to exit successfully. The broader tests use simulated provider results where needed; they do not establish that a model is available to you or that a real venue's hours are correct.
+**Try a new museum on your own.** Use a regular timetable and a dated holiday notice to decide what a traveler can rely on. Then take the holiday notice away. Can you identify which claim the remaining citation supports and what the agent should carry into the next question? The challenge includes four criteria and a separate answer key. [Holiday evidence challenge](docs/holiday-challenge.md).
 
-The optional `python web.py --live` path imports your functions through `openai_web.py`. Lesson 8's `remember_answer` is a reusable history exercise tested offline; the supplied browser submits independent requests and does not retain a multi-turn chat. `main.py` is a separate reference CLI, not the command that assembles your eight browser-lab functions.
+## Compare your work with a running solution
 
-## If something goes wrong
+**Using the ZIPs?** Keep the starter where you edit it. Extract the completed download into a second folder named `travel-solution`. Open its `workshop.py` side by side with yours. To try the completed form, stop your practice server with Ctrl+C and run `python web.py` from the solution folder with the lab environment active. Each folder keeps its own `.env`.
 
-| Symptom                                           | Check and fix                                                                                                                                                                       |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Python is missing or too old                      | Install Python 3.11+; create the environment with that interpreter.                                                                                                                 |
-| `No module named agents` or `pytest`              | Check `python -c "import sys; print(sys.executable)"`; activate the lab environment and rerun the pinned install command.                                                           |
-| `requirements.txt` or a test file cannot be found | Return to the folder containing `web.py`, `workshop.py` and `tests/`.                                                                                                               |
-| `IndentationError` / `SyntaxError`                | Keep the function header at the left margin and body indented with four spaces. Remove Markdown fences and shell commands from the file. Run `python -m compileall -q workshop.py`. |
-| `NotImplementedError: Lesson N`                   | That function still contains its starter body. Replace only its complete definition with your solution.                                                                             |
-| Zero tests selected                               | Copy the exact `step_01`…`step_08` selector; use a leading zero.                                                                                                                    |
-| Earlier checkpoints stop passing                  | Check that you did not overwrite the whole file, remove imports or duplicate/nest a function. Use FOLLOW_ALONG.md to restore only the affected function.                            |
-| Port 8000 is in use                               | Stop your earlier lab server with Ctrl+C. Do not terminate an unrelated process.                                                                                                    |
-| The browser always returns the fictional café     | Expected in fixture mode. Use checkpoint results to assess your code.                                                                                                               |
-| Dependency installation fails on a newer Python   | Record the interpreter/version and install error; use a Python version supported by all pinned packages rather than changing individual dependency versions.                        |
-
-## Opt in to OpenAI research
-
-The main lab uses the OpenAI API directly. Complete the workshop checkpoints first. You need an OpenAI API project with an API key and access to a Responses model that supports hosted web search. API calls may incur charges. Use a fictional question for your first run.
-
-Use the plugin’s secure setup or the [OpenAI API key page](https://platform.openai.com/api-keys) to obtain a project key. Set `OPENAI_API_KEY` in the terminal that starts the backend. For example, in bash or zsh you can enter it without echoing it or including it in shell history:
+**Using Git?** A branch is a named version of the files. From the parent folder where you keep projects, get the eight unfinished functions and create your own practice branch. The Git edition also includes an offline SDK tour.
 
 ```sh
-read -r -s OPENAI_API_KEY
-export OPENAI_API_KEY
-export OPENAI_MODEL=gpt-5-mini
-python web.py --live
+git clone --branch codex/starter https://github.com/sdahal1/travel_agent_starter_code.git travel-practice
+cd travel-practice
+git switch -c my-lab
 ```
 
-Press Enter after entering the key. If your project needs a different model, use its model ID with Responses and web search support. The sample `.env.example` lists the variable names. The web server reads shell variables and does not load a `.env` file automatically. Keep keys out of Fieldwork, chat, JavaScript and Git. On PowerShell 7.2+, set the key with `$env:OPENAI_API_KEY = Read-Host -MaskInput` and the model with `$env:OPENAI_MODEL = "gpt-5-mini"`.
+To inspect the completed functions while keeping your edits open, run `git show origin/codex/solution:workshop.py`. Press `q` if Git opens a pager. To switch the entire folder temporarily, first save your file and commit your work on `my-lab`. Stage only the file you edited.
 
-At the same browser address, submit a question with a venue and visit dates. The server now passes the validated trip to [openai_web.py](openai_web.py). This file calls the first seven workshop functions to configure the researcher, send the trip and turn its result into a reply.
+```sh
+git add workshop.py
+git commit -m "Save my workshop checkpoint"
+git switch --detach origin/codex/solution
+python -m pytest -q tests/test_workshop.py
+git switch my-lab
+```
 
-![The live adapter prepares the researcher and calls run_turn. The evidence helper reads cited URLs. format_answer shows a sourced answer when text and citations are present or an uncertainty message when either is missing.](docs/diagrams/live-research.png)
+The solution check should pass all eight workshop tests with the environment active. Returning to `my-lab` restores your saved code. If Git asks for a name or email on your first commit, use the read-only `git show` command above until you have configured Git.
 
-For a holiday-hours question, [tools.py](tools.py) extracts usable URLs from the provider’s citation annotations. Open the linked visitor page and look for the holiday date itself. A link to regular opening hours can leave that specific question unresolved.
+## How the app works, file by file
 
-Each browser submission starts a fresh turn. Lesson 8’s `remember_answer` saves a displayed reply to a message list for a follow-up. You can observe that behavior in the offline test. Tracing is off in this lab.
+Run commands from the folder containing `README.md`. Begin in `workshop.py` for lesson 1. The supplied interface, provider connections, and tests have their own folders so you can follow a request one file at a time.
 
-## Optional Amazon Bedrock extension
+```text
+├── .agents/skills/             Codex companions for SDK guidance and secure key setup
+├── workshop.py                 The eight functions you build
+├── web.py                      Start the local travel form
+├── sdk_lab.py                  Try a tool call and a follow-up offline
+├── main.py                     Run a terminal report or a Bedrock chat
+├── .env.example                Copy to .env for a live provider
+├── requirements.txt            Packages to install
+├── requirements.lock           Exact versions used in the lab
+├── ui/                         HTML form, JavaScript, and styles
+├── travel_lab/
+│   ├── profile_model.py        Validate trip details and reports
+│   ├── tools.py                Read citations and check dates
+│   ├── travel_agent.py         Configure the report agent
+│   ├── evaluator.py            Check the finished report
+│   ├── scripted_travel_model.py  Supply offline replies for sdk_lab.py
+│   └── providers/              OpenAI browser and Bedrock chat adapters
+├── examples/                   Fictional report and sample trip profile
+├── tests/                      Lesson checkpoints and app tests
+└── docs/                       Follow-along guide, diagrams, and challenges
+```
 
-The separate terminal example in `main.py --bedrock` requires an AWS CLI profile with access to the model and hosted search configured in `bedrock_travel.py`. That reference adapter targets Bedrock Mantle in `us-east-2`; verify model availability and authorization for your AWS project separately. The browser lab does not require Bedrock. [Amazon Bedrock web search](https://docs.aws.amazon.com/bedrock/latest/userguide/web-search.html)
+The **OpenAI Agents SDK** is the `openai-agents` Python package you installed. In [workshop.py](workshop.py), the line `from agents import Agent, Runner, RunConfig, WebSearchTool` imports the pieces that define the researcher, run it, and give it access to search. Follow one live browser question through the files below.
+
+| Step | File | What to look for |
+| --- | --- | --- |
+| 1. Send the trip | [ui/index.html](ui/index.html), [ui/app.js](ui/app.js), [ui/style.css](ui/style.css) | The form collects the question and trip. JavaScript sends them together to `POST /api/plan` and renders the answer and links. CSS controls the layout. |
+| 2. Validate the inputs | [web.py](web.py), [profile_model.py](travel_lab/profile_model.py) | The server checks the question, confirmed location and dates. Pydantic turns valid fields into a `TravelerProfile`. In example mode, `fixture_answer()` supplies the fixed café reply here. |
+| 3. Configure one agent | [openai_web.py](travel_lab/providers/openai_web.py), [workshop.py](workshop.py) | `live_answer()` calls `make_researcher()` to create an SDK `Agent` with a name, instructions and model. The workshop uses `agent.clone(...)` to add search and instructions about food preparation, dates and holiday closures. |
+| 4. Run the agent | [workshop.py](workshop.py) | `profile_message()` turns the profile into a user message. The adapter adds the question as a second message. `run_turn()` awaits `Runner.run(..., max_turns=1)` and receives a result with the answer and the provider's response items. |
+| 5. Display the evidence | [tools.py](travel_lab/tools.py), [workshop.py](workshop.py) | `citation_sources()` extracts usable HTTP(S) links from the provider's citation annotations and removes duplicates. `format_answer()` displays the model text with those sources. If text or citations are missing, it returns the uncertainty message. |
+
+![A trip profile and question pass through the agent, hosted search, and citation check before the browser displays the reply.](docs/diagrams/live-research.png)
+
+**What tool can the model call?** `enable_search()` attaches the SDK's `WebSearchTool()`. For the museum question, the model can request a search, the provider runs it, and the model can use the results in the same turn. Registering search gives the model that option on each request. On Bedrock, [bedrock_travel.py](travel_lab/providers/bedrock_travel.py) uses `OpenAIResponsesModel` with an AWS-signed client and allows up to two hosted tool calls against AWS's search index and cached pages. Hosted web search is the only model-callable tool on the live routes. In the offline tour exercise the SDK calls a local function that uses the date helper in [tools.py](travel_lab/tools.py). [SDK tool guide](https://openai.github.io/openai-agents-python/tools/).
+
+**How does the report CLI differ?** [main.py](main.py) reads [fixture.json](examples/fixture.json) in example mode. With `--live`, it reads the traveler JSON, calls `build_agent()` in [travel_agent.py](travel_lab/travel_agent.py), and runs `Runner.run_sync(..., max_turns=8)`. This agent also has web search. Its `output_type=TravelReport` asks the SDK to return recommendations in the schema from [profile_model.py](travel_lab/profile_model.py). [evaluator.py](travel_lab/evaluator.py) flags missing source URLs and unreported uncertainty about preparation. Those checks inspect the report fields. Checking the linked page is how you confirm a claim.
+
+### What does the app remember?
+
+| Mode | What the next question can use |
+| --- | --- |
+| Browser | Each submission sends the current form values and question. A new submission starts a fresh run. If you want the model to consider an earlier detail, include it in the form. |
+| Bedrock interactive chat | `run_conversation()` starts a Python list called `history` with the optional traveler profile. Each turn appends your question, sends the list to the runner, then calls `remember_answer()` to append the exact reply you saw, including its sources or uncertainty message. The next question gets this history. Exiting the process clears it. |
+| One-time terminal commands | Bedrock `--ask` and the OpenAI report command exit after one answer. Each invocation starts over. |
+
+The application manages the interactive history in process memory. It saves no chat database and uses no SDK `Session`. Browser research and Bedrock requests set `store=False`. The SDK runs in all three live paths disable tracing, which controls recording the run for debugging. [SDK sessions](https://openai.github.io/openai-agents-python/sessions/).
+
+## Configure a live provider
+
+Use the OpenAI browser for individual research questions, the OpenAI report command for a structured report, or Bedrock for terminal chat. The live browser uses lessons 1–7. Interactive Bedrock uses all eight. Complete those functions before running the corresponding route in the practice starter. Each sends your input to the selected provider and can incur model and search charges. Use the sample trip for your first run.
+
+Create your local configuration file **once**, next to `web.py`. If you already have a `.env`, edit that file. The following command copies the supplied [.env.example](.env.example) template.
+
+| macOS or Linux | Windows PowerShell |
+| --- | --- |
+| `cp .env.example .env` | `Copy-Item .env.example .env` |
+
+Open **`.env`** in your editor, fill in the section for your provider, and save. Git ignores this file. Keep real keys there and out of the example file. Both live entry points read `.env` at startup. An existing environment variable in the terminal takes precedence. Restart the command after editing the file.
+
+## Run with OpenAI
+
+1. Use an OpenAI API project with billing or available credits. Create a project key and copy it into the local `.env` you made from the template. [Configuration file setup](#configure-a-live-provider) · [OpenAI API keys](https://platform.openai.com/api-keys).
+2. Set these two lines. Replace the placeholder with your key. `OPENAI_MODEL` selects the model for both OpenAI entry points. The example supports the Responses API, hosted web search, and structured reports. [GPT-5.4 mini capabilities](https://developers.openai.com/api/docs/models/gpt-5.4-mini).
+
+   ```dotenv
+   OPENAI_API_KEY=paste_your_project_key_here
+   OPENAI_MODEL=gpt-5.4-mini
+   ```
+
+3. Stop the example server with **Ctrl+C** if it is running. Start the live browser app.
+
+   ```sh
+   python web.py --live
+   ```
+
+4. Open or refresh [the travel form](http://127.0.0.1:8000). Look for **Live OpenAI research**. Confirm York and ask “What hours does York Castle Museum publish for my visit dates? Cite its visitor page.” A successful run displays an answer with sources, or a message that the app couldn't verify an answer from a cited source. Open a citation to check whether it covers the actual visit dates.
+
+**For a structured report in the terminal**, run the separate OpenAI example. It takes a traveler profile as input, produces a JSON report, and prints any findings from the local report checks. To customize the trip, save a copy of `examples/profile.example.json` as `profile.json`, edit the fields, and pass that filename after `--profile`.
+
+```sh
+python main.py --live --profile examples/profile.example.json
+```
+
+## Run with Amazon Bedrock
+
+Bedrock runs the travel researcher as a **terminal chat**. You use AWS credentials for this route and can leave `OPENAI_API_KEY` blank. The app sends signed requests to the Bedrock Mantle Responses API in **US East (Ohio), `us-east-2`**.
+
+**1. Get AWS access.** Install AWS CLI v2 and run `aws --version`. Ask your lab administrator for access to the chosen model in Ohio, permission to run inference on the Mantle project (`bedrock-mantle:CreateInference`), and the hosted search permissions `bedrock-websearch:InvokeSearch` and `bedrock-websearch:InvokeFetch`. [Install the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) · [Mantle inference permissions](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AmazonBedrockMantleInferenceAccess.html) · [Search permissions](https://docs.aws.amazon.com/bedrock/latest/userguide/security-web-search.html).
+
+**2. Sign in and check your identity.** An AWS *profile* is a name for the account and sign-in settings the CLI and Python can reuse. The examples use `travel-lab`. If you already have a working profile, substitute its name and go straight to the identity check.
+
+- For **AWS console sign-in**, use CLI v2.32.0 or later with permission for local development sign-in. Run `aws login --profile travel-lab` and complete the browser sign-in. Enter `us-east-2` if prompted for the service region. [AWS console sign-in instructions](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html).
+- If your organization uses **IAM Identity Center (SSO)**, run `aws configure sso --profile travel-lab` once. Use your organization's start URL and SSO region, select the assigned account and role, and enter `us-east-2` for the default client region. Then run `aws sso login --profile travel-lab`. [AWS SSO instructions](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html).
+
+```sh
+aws sts get-caller-identity --profile travel-lab
+```
+
+Check that the returned account and role match your lab. Your first travel question below exercises the separate Bedrock permissions.
+
+**3. Select the profile and model in `.env`.** In your copy of the template, remove the leading `#` from the `AWS_PROFILE` line and use your profile name. If your environment already provides AWS role credentials, leave that line commented. [Configuration file setup](#configure-a-live-provider).
+
+```dotenv
+AWS_PROFILE=travel-lab
+BEDROCK_MODEL=openai.gpt-5.6-luna
+```
+
+To try Terra, change the second line to `BEDROCK_MODEL=openai.gpt-5.6-terra` and rerun the command. For any other model, check that it supports **in-region Mantle Responses and hosted web search in Ohio**. Copy its `bedrock-mantle` model ID from the AWS model card. [Luna model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-56-luna.html) · [Terra model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-56-terra.html) · [Bedrock web search support](https://docs.aws.amazon.com/bedrock/latest/userguide/web-search.html).
+
+**4. Ask one question** from the activated lab terminal. The command prints the answer and exits. Look for a **Sources** list or the message that a cited answer could not be verified.
+
+```sh
+python main.py --bedrock --ask "What hours does York Castle Museum in England publish for 26 December 2026? Cite the museum."
+```
+
+**5. Try a follow-up** by starting interactive mode with the sample trip. At `You:`, enter “What are York Castle Museum's hours on my first day?” and then “What about the next day?” Type `/quit` to end the chat. You can omit `--profile examples/profile.example.json` and describe the trip in your question. Here `--profile` means the **traveler's JSON file**. The `AWS_PROFILE` setting in `.env` selects your AWS sign-in.
+
+```sh
+python main.py --bedrock --profile examples/profile.example.json
+```
+
+## Troubleshooting
+
+| What you see | What to try |
+| --- | --- |
+| Python can't find `web.py` or `requirements.txt` | Open the terminal in the folder containing this README. Run `ls` and look for both files. |
+| `No module named agents`, `dotenv`, or `pytest` | Reactivate `.venv` and repeat the install command. Run `python -c "import sys; print(sys.executable)"` to see which interpreter you're using. |
+| A workshop checkpoint reports `NotImplementedError` | In the practice starter, implement that lesson in `workshop.py`, save, then rerun its checkpoint. The offline tour runs immediately with `python sdk_lab.py`. |
+| Port 8000 is in use or you still see the fictional café | Stop your earlier lab server with Ctrl+C. Run the command for your chosen mode and refresh the page. |
+| OpenAI reports a missing setting, authentication error, or unavailable model | Check the filename is exactly `.env` beside `web.py`. Verify the key, project credits and `OPENAI_MODEL`, then restart. Existing terminal variables take precedence. |
+| AWS reports a missing profile or expired credentials | Check the profile name against `aws configure list-profiles`, repeat the sign-in for your profile, then rerun the identity check. |
+| Bedrock denies access or rejects the model | Check `BEDROCK_MODEL` against the in-region model card and have the lab administrator verify the role's inference and search permissions in Ohio. |
+| A live answer has no verified source | Ask about a specific venue, place and date. The browser and Bedrock chat display the uncertainty message whenever the response lacks usable citation evidence or answer text. |

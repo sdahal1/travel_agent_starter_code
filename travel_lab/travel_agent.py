@@ -1,6 +1,6 @@
 """Constructing this agent does not run a model. Never name this file agents.py."""
 from agents import Agent, WebSearchTool
-from profile_model import TravelReport
+from travel_lab.profile_model import TravelReport
 
 def build_agent(model: str) -> Agent:
     return Agent(

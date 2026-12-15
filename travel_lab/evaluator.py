@@ -1,4 +1,4 @@
-from profile_model import TravelReport
+from travel_lab.profile_model import TravelReport
 
 def evaluate(report: TravelReport) -> list[str]:
     problems = []

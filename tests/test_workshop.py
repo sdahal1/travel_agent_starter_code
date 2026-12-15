@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 from agents import Agent, WebSearchTool
-from profile_model import TravelerProfile
+from travel_lab.profile_model import TravelerProfile
 import workshop
 
 

@@ -37,6 +37,8 @@ profile.*.json
 *.sqlite3
 *.db
 *.zip
+!/downloads/travel-assistant-starter.zip
+!/downloads/travel-assistant-reference.zip
 backups/
 
 # Python environments and caches

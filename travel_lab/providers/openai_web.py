@@ -7,7 +7,7 @@ import os
 from agents import AgentsException, ModelSettings
 from openai import OpenAIError
 
-from tools import citation_sources
+from travel_lab.tools import citation_sources
 from workshop import (
     apply_food_policy, date_the_research, enable_search, format_answer,
     make_researcher, profile_message, run_turn,

@@ -1,22 +1,31 @@
 # Eight lessons, one workshop.py
 
-Follow README.md first: extract the starter once, create the Python 3.11+ environment, install the pinned dependencies, and check the fixture UI. Run every command below from the folder containing workshop.py and tests/, with that environment active. No checkpoint calls a live model.
+First, set up the lab and try its tour-date and follow-up experiments. You'll use what you saw there to explain the live researcher. [Getting started](../README.md#watch-the-sdk-call-a-python-tool).
 
-## Keep this structure
+**Practice starter.** The eight functions in `workshop.py` are yours to implement.
+After setup, run `python sdk_lab.py` to see a working tool call. Then begin
+lesson 1 in `docs/FOLLOW_ALONG.md`. Its checkpoint raises `NotImplementedError` until you
+implement `make_researcher`. The live browser and Bedrock examples use the workshop
+functions you build in the lessons.
 
-Keep the supplied imports at the top of workshop.py. Keep all eight function definitions in their original order. Each example below replaces just its matching function, including the def/async def line; do not replace the whole file or nest a new function inside the old one. Save before testing. Later unfinished functions may still raise NotImplementedError.
+For the live track, [configure your OpenAI project in lesson 1](../README.md#connect-your-own-project-in-lesson-1), then return there after lesson 2 to run your own first turn. [Compare your working file with the solution](../README.md#compare-your-work-with-a-running-solution).
 
-```python
-from agents import Agent, Runner, RunConfig, WebSearchTool
-```
+## How to use a checkpoint
 
-Standard: inspect the commented example, then implement it. Challenge: try the prompt or code first, then reveal/compare. This document contains solutions; use it for recovery after your attempt. LMS edits never write to local files automatically.
+Work in `workshop.py`, in the same folder as `tests/`, with your virtual environment active. Keep the supplied imports and all eight function signatures. For each lesson, predict the result, try the task, and run the named test. Open the worked answer for a hint or comparison. If using a terminal Markdown viewer that shows all code by default, stop reading at **Worked answer** until you've tried the task.
+
+When using the practice starter, replace the matching function in place and save the file. The other TODOs can stay until their lessons. The cumulative test checks your earlier work, too. Every checkpoint runs offline.
 
 ## Lesson 1: Give the researcher a job
 
-**Starting point:** the unchanged starter; all eight functions are unfinished.
+Start in `workshop.py` with `make_researcher`.
+
+**Predict.** When Python constructs an agent, has it already sent a model request? Find the separate operation that starts a run.
 
 **Edit:** in workshop.py, replace the entire definition of make_researcher. Keep its name and parameters unchanged. Return a configured Agent. Give it a name, pass through the supplied model, and tell it to cite evidence and report gaps.
+
+<details>
+<summary>Worked answer</summary>
 
 ```python
 def make_researcher(model):
@@ -27,6 +36,8 @@ def make_researcher(model):
         model=model,
     )
 ```
+
+</details>
 
 **Check this lesson:**
 
@@ -48,7 +59,12 @@ Expect 1 passing test. If an earlier one fails, repair it before continuing.
 
 **Starting point:** your saved file after lesson 1; keep those completed functions.
 
+**Predict.** In the offline tour, the local tool returned a value before the model produced its answer. How many model steps did that take? This workshop function is for hosted search, which can run inside a provider request.
+
 **Edit:** in workshop.py, replace the entire definition of run_turn. Keep its name and parameters unchanged. Send the supplied messages through the runner, await its result, limit the run to one turn and turn tracing off for this exercise.
+
+<details>
+<summary>Worked answer</summary>
 
 ```python
 async def run_turn(agent, messages):
@@ -58,6 +74,8 @@ async def run_turn(agent, messages):
         run_config=RunConfig(tracing_disabled=True),
     )
 ```
+
+</details>
 
 **Check this lesson:**
 
@@ -79,13 +97,20 @@ Expect 2 passing tests. If an earlier one fails, repair it before continuing.
 
 **Starting point:** your saved file after lesson 2; keep those completed functions.
 
+**Predict.** Which message tells the model that the traveler needs step-free access? Predict the role and the field that should contain that preference.
+
 **Edit:** in workshop.py, replace the entire definition of profile_message. Keep its name and parameters unchanged. Return a user message containing the validated profile as JSON text. The checkpoint uses a traveler looking for step-free access.
+
+<details>
+<summary>Worked answer</summary>
 
 ```python
 def profile_message(profile):
     # Serialize the validated trip so the model can read the traveler's preferences.
     return {"role": "user", "content": profile.model_dump_json()}
 ```
+
+</details>
 
 **Check this lesson:**
 
@@ -107,13 +132,20 @@ Expect 3 passing tests. If an earlier one fails, repair it before continuing.
 
 **Starting point:** your saved file after lesson 3; keep those completed functions.
 
+**Predict.** If a test finds a search tool in the agent’s tools list, what else would you need to see to know it actually ran? Recall the tool request and returned value from the offline tour.
+
 **Edit:** in workshop.py, replace the entire definition of enable_search. Keep its name and parameters unchanged. Return a copy of the supplied agent with one hosted web search tool. Preserve the starting agent so it can still be used without search.
+
+<details>
+<summary>Worked answer</summary>
 
 ```python
 def enable_search(agent):
     # The hosted tool lets the model request evidence during its turn.
     return agent.clone(tools=[WebSearchTool()])
 ```
+
+</details>
 
 **Check this lesson:**
 
@@ -135,7 +167,12 @@ Expect 4 passing tests. If an earlier one fails, repair it before continuing.
 
 **Starting point:** your saved file after lesson 4; keep those completed functions.
 
+**Predict.** A café describes a gluten-friendly menu and says nothing about shared equipment. Write one sentence the researcher could support and one question for the venue.
+
 **Edit:** in workshop.py, replace the entire definition of apply_food_policy. Keep its name and parameters unchanged. Add a food research rule that separates menu wording from preparation evidence and directs the traveler to ask the venue when evidence is missing.
+
+<details>
+<summary>Worked answer</summary>
 
 ```python
 def apply_food_policy(agent):
@@ -147,6 +184,8 @@ def apply_food_policy(agent):
         ),
     )
 ```
+
+</details>
 
 **Check this lesson:**
 
@@ -168,7 +207,12 @@ Expect 5 passing tests. If an earlier one fails, repair it before continuing.
 
 **Starting point:** your saved file after lesson 5; keep those completed functions.
 
+**Predict.** A museum publishes normal Tuesday hours, and the traveler will visit on a holiday Tuesday. Which date would you look for in a source?
+
 **Edit:** in workshop.py, replace the entire definition of date_the_research. Keep its name and parameters unchanged. Extend the instructions with today’s ISO date and ask the researcher to check visit dates, holiday closures and source conflicts.
+
+<details>
+<summary>Worked answer</summary>
 
 ```python
 def date_the_research(agent, today):
@@ -180,6 +224,8 @@ def date_the_research(agent, today):
         ),
     )
 ```
+
+</details>
 
 **Check this lesson:**
 
@@ -201,7 +247,12 @@ Expect 6 passing tests. If an earlier one fails, repair it before continuing.
 
 **Starting point:** your saved file after lesson 6; keep those completed functions.
 
+**Predict.** Suppose the model says “The museum is closed.” Predict what the traveler sees with zero citations. Then imagine the only citation lists regular hours. What would the formatter display, and what would you still need to verify?
+
 **Edit:** in workshop.py, replace the entire definition of format_answer. Keep its name and parameters unchanged. Return an uncertainty message when the reply or citations are missing. Otherwise show the final answer followed by the titles and URLs.
+
+<details>
+<summary>Worked answer</summary>
 
 ```python
 def format_answer(result, sources):
@@ -211,6 +262,8 @@ def format_answer(result, sources):
     links = [f"- {title} — {url}" for url, title in sources.items()]
     return str(result.final_output) + "\n\nSources\n" + "\n".join(links)
 ```
+
+</details>
 
 **Check this lesson:**
 
@@ -228,17 +281,24 @@ python -m pytest -q tests/test_workshop.py -k "step_01 or step_02 or step_03 or 
 
 Expect 7 passing tests. If an earlier one fails, repair it before continuing.
 
-## Lesson 8: Carry a verified reply into a follow-up
+## Lesson 8: Carry the displayed reply into a follow-up
 
 **Starting point:** your saved file after lesson 7; keep those completed functions.
 
-**Edit:** in workshop.py, replace the entire definition of remember_answer. Keep its name and parameters unchanged. Append one assistant message to the existing history. Run every checkpoint, then try two turns using the transport test or your own enabled provider.
+**Predict.** The traveler saw an uncertainty message. Should a follow-up get that message or an unsupported guess the traveler never saw? Look for the previous assistant message in the history experiment.
+
+**Edit:** in workshop.py, replace the entire definition of remember_answer. Keep its name and parameters unchanged. Append one assistant message to the existing history. Rerun `python sdk_lab.py --history` and compare the displayed input lists.
+
+<details>
+<summary>Worked answer</summary>
 
 ```python
 def remember_answer(messages, answer):
     # Save exactly the reply the traveler saw for their next question.
     messages.append({"role": "assistant", "content": answer})
 ```
+
+</details>
 
 **Check this lesson:**
 
@@ -263,4 +323,4 @@ python -m compileall -q workshop.py
 python -m pytest -q
 ```
 
-The full offline suite must pass. Your first seven functions are used by openai_web.py for the optional live browser path. remember_answer is tested as a reusable follow-up helper; the supplied browser starts a fresh request each time. Return to README.md for optional live setup. Passing fixtures does not verify provider access, live search or travel facts.
+After completing all eight functions, expect the full offline suite to pass. To demonstrate what you learned, attempt the [holiday evidence challenge](holiday-challenge.md) before opening its answer key. For the optional provider setup, return to the [README](../README.md#configure-a-live-provider).
