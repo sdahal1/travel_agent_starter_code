@@ -1,14 +1,20 @@
 # Eight lessons, one workshop.py
 
-First, set up the lab and try its tour-date and follow-up experiments. You'll use what you saw there to explain the live researcher. [Getting started](../README.md#watch-the-sdk-call-a-python-tool).
-
 **Practice starter.** The eight functions in `workshop.py` are yours to implement.
 After setup, run `python sdk_lab.py` to see a working tool call. Then begin
 lesson 1 in `docs/FOLLOW_ALONG.md`. Its checkpoint raises `NotImplementedError` until you
 implement `make_researcher`. The live browser and Bedrock examples use the workshop
 functions you build in the lessons.
 
-For the live track, [configure your OpenAI project in lesson 1](../README.md#connect-your-own-project-in-lesson-1), then return there after lesson 2 to run your own first turn. [Compare your working file with the solution](../README.md#compare-your-work-with-a-running-solution).
+Download and unzip the practice starter from Fieldwork. If you have access to the private GitHub repository, you can instead clone its codex/starter branch. Open the local folder containing workshop.py, web.py and .env.example as your project in Codex. For the live track, install OpenAI Developers and follow [the private .env setup](../README.md#connect-your-own-project-in-lesson-1). Paste this prompt in your local Codex chat:
+
+```text
+$openai-developers:openai-platform-api-key Help me configure this travel lab. Check for an existing OPENAI_API_KEY without displaying it. Ask whether I want to reuse it or create a project key, and confirm the destination before saving a key to the ignored .env beside workshop.py. Preserve my existing settings.
+
+Help me choose an OPENAI_MODEL my project can use with the Responses API and hosted web search. The starter suggests gpt-5.4-mini. Confirm my choice before updating that line. Report only whether the key and model are set. Stop before sending a model request.
+```
+
+Confirm the destination beside workshop.py and variable OPENAI_API_KEY. With the lab environment active, [check readiness](../README.md#check-your-local-settings). After step 02 passes, [send your first real turn](../README.md#send-your-first-live-turn-after-lesson-2). You can run every workshop checkpoint offline. [Compare the working solution](../README.md#compare-your-work-with-a-running-solution).
 
 [Trace the SDK import and its first caller](../README.md#where-does-agent-come-from) before editing lesson 1.
 
