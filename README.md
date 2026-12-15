@@ -7,7 +7,37 @@ After setup, run `python sdk_lab.py` to see a working tool call and
 `python -m pytest -q` to check the completed code. Use `docs/FOLLOW_ALONG.md` to
 trace the functions one lesson at a time.
 
-Start with [Python setup](#set-up-your-computer), then [watch a tool run](#watch-the-sdk-call-a-python-tool) and [try the follow-up](#what-does-the-next-question-receive). Both exercises run on your computer without an API key. Set up your API project in lesson 1 and try your own first turn after lesson 2. [Connect your project](#connect-your-own-project-in-lesson-1) · [Optional Amazon Bedrock extension](#run-with-amazon-bedrock).
+## Connect your own project in lesson 1
+
+1. **Get the practice files.** If you’re enrolled in Fieldwork, download its starter ZIP and extract it. This works without a GitHub account. Continue to step 2 with the extracted folder. If you have access to the private GitHub repository and prefer Git, clone the starter branch instead and open `travel-practice`.
+
+   ```sh
+   git clone --branch codex/starter https://github.com/sdahal1/travel_agent_starter_code.git travel-practice
+   ```
+
+2. **Open that folder as a local project in Codex.** Look for `workshop.py`, `web.py` and `.env.example` together in the file list. The prompt below belongs in a Codex chat opened **in this folder**. Install **OpenAI Developers** from the Codex plugin directory and connect **OpenAI Platform** if prompted.
+3. **Prepare a private file.** If this folder has no `.env` yet, duplicate [.env.example](.env.example) and name the copy `.env`. Keep any existing `.env`. Before secure setup, the two OpenAI lines in a fresh copy look like this:
+
+   ```dotenv
+   OPENAI_API_KEY=
+   OPENAI_MODEL=gpt-5.4-mini
+   ```
+
+   `OPENAI_API_KEY` identifies your API project. `OPENAI_MODEL` selects the model that runs your researcher. Live requests use that project's billing or credits. The model above supports the Responses API and hosted web search used later in the workshop. If an older download has `gpt-5-mini`, change only the `OPENAI_MODEL` line in your existing `.env`. [Model capabilities](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
+
+4. **Paste this prompt into local Codex.** The official key skill can set up your project without putting the key into a chat message or a terminal command.
+
+```text
+$openai-developers:openai-platform-api-key Help me configure this travel lab. Check for an existing OPENAI_API_KEY without displaying it. Ask whether I want to reuse it or create a project key, and confirm the destination before saving a key to the ignored .env beside workshop.py. Preserve my existing settings.
+
+Help me choose an OPENAI_MODEL my project can use with the Responses API and hosted web search. The starter suggests gpt-5.4-mini. Confirm my choice before updating that line. Report only whether the key and model are set. Stop before sending a model request.
+```
+
+For a new key, choose your organization and project in the secure OpenAI Platform picker. Confirm the offered destination only if it is this starter’s `.env` and the variable is `OPENAI_API_KEY`. For an existing key, choose reuse. When Codex reports that both settings are present, continue to Python setup. The first live reply after lesson 2 checks model access. Keep the key value out of Fieldwork, Codex messages, browser code, and Git.
+
+Without Codex, create or manage a key in your OpenAI Platform project and enter it directly in your private `.env`. You can also proceed with every offline lesson checkpoint while arranging API access. [OpenAI API keys](https://platform.openai.com/api-keys)
+
+Start with [Python setup](#set-up-your-computer) and [watch a tool run offline](#watch-the-sdk-call-a-python-tool). [First live turn after lesson 2](#send-your-first-live-turn-after-lesson-2) · [Optional Bedrock extension](#run-with-amazon-bedrock).
 
 ## Set up your computer
 
@@ -44,6 +74,16 @@ python -m pip check
 ```
 
 Expect `No broken requirements found.` When you open a new terminal, return to the lab folder and repeat the activation command for your system.
+
+### Check your local settings
+
+After installing the packages, run this in the starter folder with the lab’s Python environment active. It prints the status of each setting and makes no API request.
+
+```sh
+python -c "import os; from dotenv import load_dotenv; load_dotenv('.env'); print({k: 'set' if os.getenv(k, '').strip() else 'missing' for k in ('OPENAI_API_KEY', 'OPENAI_MODEL')})"
+```
+
+For the live track, expect both setting names to show `set`. If either is missing, return to [the Codex setup prompt](#connect-your-own-project-in-lesson-1). For the offline track, continue to the fixture and workshop checkpoints.
 
 ## Check the browser connection (optional)
 
@@ -86,27 +126,11 @@ python -c "import workshop; print(workshop.Agent.__name__)"
 
 It prints `Agent`. This checks that Python can load the SDK import even with all eight workshop bodies unfinished. The step 01 checkpoint then tests what **your function returns**.
 
-## Connect your own project in lesson 1
-
-A live turn sends your sample question to the OpenAI API and may incur a charge on your API project. For the live track you need project API access, billing or credits, and a model your project can use. The travel form in example mode and every lesson checkpoint run offline.
-
-1. Open the folder that contains `workshop.py` in Codex. Install **OpenAI Developers** from the Codex plugin directory and connect **OpenAI Platform** when prompted. The starter includes two small project skills under `.agents/skills/` that guide Codex to the official plugin workflows.
-2. Create `.env` next to `workshop.py` **if you do not already have one**. Copy `.env.example` using `cp .env.example .env` (macOS/Linux) or `Copy-Item .env.example .env` (PowerShell). Keep the example’s `OPENAI_MODEL` or choose an accessible Responses model with hosted web search for the later browser activity.
-3. In Codex, send the first prompt below. When asked, choose an existing key or secure creation in your own OpenAI project. Confirm the local destination `.env` and variable `OPENAI_API_KEY`. Keep its value out of the LMS, messages and Git.
-
-> Use $openai-platform-api-key for this local travel lab. Help me configure my own OpenAI project in the ignored .env beside workshop.py. Ask before creating or writing a key. Confirm whether both settings are present without showing their values.
-
-For a concept or checkpoint question, the other skill connects your prompt to the SDK workflow and your current function. Try this in lesson 1:
+For help understanding lesson 1, paste this separate prompt into Codex:
 
 > Use $agents with the Python Agents SDK. Read make_researcher and its step_01 test. Explain what constructing an Agent does and which operation later contacts the model. Give me a hint and let me write the function.
 
-Without Codex, use your OpenAI Platform project’s API key page and enter the key directly in the local `.env` file. [OpenAI API keys](https://platform.openai.com/api-keys)
-
-From your project folder, with the Python environment active, check the two settings without displaying them:
-
-```sh
-python -c "import os; from dotenv import load_dotenv; load_dotenv('.env'); print('Settings present' if all(os.getenv(k) for k in ('OPENAI_API_KEY','OPENAI_MODEL')) else 'Check .env')"
-```
+## Send your first live turn after lesson 2
 
 After completing **lessons 1 and 2**, you can send one fictional question through your own `make_researcher` and `run_turn`. From the starter folder, start Python with your project settings:
 
@@ -302,21 +326,15 @@ Open **`.env`** in your editor, fill in the section for your provider, and save.
 
 ## Run with OpenAI
 
-1. Use an OpenAI API project with billing or available credits. Create a project key and copy it into the local `.env` you made from the template. [Configuration file setup](#configure-a-live-provider) · [OpenAI API keys](https://platform.openai.com/api-keys).
-2. Set these two lines. Replace the placeholder with your key. `OPENAI_MODEL` selects the model for both OpenAI entry points. The example supports the Responses API, hosted web search, and structured reports. [GPT-5.4 mini capabilities](https://developers.openai.com/api/docs/models/gpt-5.4-mini).
+1. Confirm that you have completed [OpenAI setup in lesson 1](#connect-your-own-project-in-lesson-1) and the [first live turn after lesson 2](#send-your-first-live-turn-after-lesson-2). After your first seven workshop functions pass their checks, use the browser to test hosted web search.
 
-   ```dotenv
-   OPENAI_API_KEY=paste_your_project_key_here
-   OPENAI_MODEL=gpt-5.4-mini
-   ```
-
-3. Stop the example server with **Ctrl+C** if it is running. Start the live browser app.
+2. Stop the example server with **Ctrl+C** if it is running. Start the live browser app.
 
    ```sh
    python web.py --live
    ```
 
-4. Open or refresh [the travel form](http://127.0.0.1:8000). Look for **Live OpenAI research**. Confirm York and ask “What hours does York Castle Museum publish for my visit dates? Cite its visitor page.” A successful run displays an answer with sources, or a message that the app couldn't verify an answer from a cited source. Open a citation to check whether it covers the actual visit dates.
+3. Open or refresh [the travel form](http://127.0.0.1:8000). Look for **Live OpenAI research**. Confirm York and ask “What hours does York Castle Museum publish for my visit dates? Cite its visitor page.” A successful run displays an answer with sources, or a message that the app couldn't verify an answer from a cited source. Open a citation to check whether it covers the actual visit dates.
 
 **For a structured report in the terminal**, run the separate OpenAI example. It takes a traveler profile as input, produces a JSON report, and prints any findings from the local report checks. To customize the trip, save a copy of `examples/profile.example.json` as `profile.json`, edit the fields, and pass that filename after `--profile`.
 
