@@ -2,11 +2,10 @@
 
 First, set up the lab and try its tour-date and follow-up experiments. You'll use what you saw there to explain the live researcher. [Getting started](../README.md#watch-the-sdk-call-a-python-tool).
 
-**Practice starter.** The eight functions in `workshop.py` are yours to implement.
-After setup, run `python sdk_lab.py` to see a working tool call. Then begin
-lesson 1 in `docs/FOLLOW_ALONG.md`. Its checkpoint raises `NotImplementedError` until you
-implement `make_researcher`. The live browser and Bedrock examples use the workshop
-functions you build in the lessons.
+**Worked reference.** All eight functions in `workshop.py` are implemented.
+After setup, run `python sdk_lab.py` to see a working tool call and
+`python -m pytest -q` to check the completed code. Use `docs/FOLLOW_ALONG.md` to
+trace the functions one lesson at a time.
 
 For the live track, [configure your OpenAI project in lesson 1](../README.md#connect-your-own-project-in-lesson-1), then return there after lesson 2 to run your own first turn. [Compare your working file with the solution](../README.md#compare-your-work-with-a-running-solution).
 

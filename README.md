@@ -2,11 +2,10 @@
 
 **By the end, you can explain a tool call and show exactly what the agent receives on a follow-up.** A traveler visiting York has two questions. Does a museum tour fit the trip dates? Will the museum be open on a holiday? Python can calculate the first answer. The second needs evidence that covers the actual day.
 
-**Practice starter.** The eight functions in `workshop.py` are yours to implement.
-After setup, run `python sdk_lab.py` to see a working tool call. Then begin
-lesson 1 in `docs/FOLLOW_ALONG.md`. Its checkpoint raises `NotImplementedError` until you
-implement `make_researcher`. The live browser and Bedrock examples use the workshop
-functions you build in the lessons.
+**Worked reference.** All eight functions in `workshop.py` are implemented.
+After setup, run `python sdk_lab.py` to see a working tool call and
+`python -m pytest -q` to check the completed code. Use `docs/FOLLOW_ALONG.md` to
+trace the functions one lesson at a time.
 
 Start with [Python setup](#set-up-your-computer), then [watch a tool run](#watch-the-sdk-call-a-python-tool) and [try the follow-up](#what-does-the-next-question-receive). Both exercises run on your computer without an API key. Set up your API project in lesson 1 and try your own first turn after lesson 2. [Connect your project](#connect-your-own-project-in-lesson-1) · [Optional Amazon Bedrock extension](#run-with-amazon-bedrock).
 
