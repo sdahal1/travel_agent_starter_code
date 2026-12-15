@@ -58,6 +58,35 @@ python web.py
 
 Press **Ctrl+C** in the terminal to stop the server before the SDK exercise. To see the example as a structured report in the terminal, run `python main.py`. It prints a JSON travel report followed by `{"evaluation_findings": []}`.
 
+## Where does Agent come from?
+
+Open `workshop.py` and look above the first function. The install command in the setup section installs the package named `openai-agents`. Its Python module is named `agents`. When Python loads this file, this line gives the whole file four names from that module:
+
+```python
+from agents import Agent, Runner, RunConfig, WebSearchTool
+```
+
+`Agent` is a class supplied by the SDK. Calling `Agent(...)` creates one configured researcher. Later lessons use `Runner` to start a run, `RunConfig` to supply settings for that run, and `WebSearchTool` to give the researcher access to hosted web search. Leave the import line in place when replacing a function.
+
+**Follow one value through lesson 1.** Open `tests/test_workshop.py` and find these two lines inside `test_step_01_agent_definition`:
+
+```python
+    agent = workshop.make_researcher("offline-model")
+    assert isinstance(agent, Agent) and agent.model == "offline-model"
+```
+
+The test is the **caller** here. Python gives the parameter named `model` the value `"offline-model"` for this call. Inside the worked function, the right-hand `model` in `model=model` reads that value. The left-hand `model` names the setting on the SDK constructor. The function returns the researcher, and the test stores it in its own lowercase variable `agent`. The assertion checks both the kind of object and the model setting it retained.
+
+**Find the real caller.** Open `travel_lab/providers/openai_web.py` and find `agent = make_researcher(os.environ["OPENAI_MODEL"])`. This file imports your function from `workshop` and passes the model name from the live configuration. Later in the same file, `run_turn(agent, messages)` receives that configured researcher and the traveler’s messages.
+
+Before filling in any functions, try this with the lab’s Python environment active:
+
+```sh
+python -c "import workshop; print(workshop.Agent.__name__)"
+```
+
+It prints `Agent`. This checks that Python can load the SDK import even with all eight workshop bodies unfinished. The step 01 checkpoint then tests what **your function returns**.
+
 ## Connect your own project in lesson 1
 
 A live turn sends your sample question to the OpenAI API and may incur a charge on your API project. For the live track you need project API access, billing or credits, and a model your project can use. The travel form in example mode and every lesson checkpoint run offline.
