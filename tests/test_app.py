@@ -66,3 +66,27 @@ def test_tools_use_the_validated_trip_and_record_each_stop_once():
     assert sum(s["cost_gbp"] for s in state.findings) == 30
     # Starting another trip creates a fresh list.
     assert make_state("Another trip?", trip).findings == []
+
+
+def test_inspect_creates_only_the_planner_for_every_valid_trip(monkeypatch):
+    from planner import inspect_planner
+    import workshop
+
+    # Starting the team would require later lessons. This preview must never do that.
+    def unexpected_run(*args):
+        raise AssertionError("Inspection should stop after creating the planner.")
+
+    monkeypatch.setattr(workshop, "build_team", unexpected_run)
+    monkeypatch.setattr(workshop, "run_team", unexpected_run)
+    for city, country in [("Paris", "France"), ("Rome", "Italy")]:
+        payload = form()
+        payload["profile"].update(area=city, country=country)
+        payload["question"] = f"What can I visit in {city}?"
+        status, result = answer_request(payload, inspect_planner)
+        assert status == 200 and result["mode"] == "inspect" and result["planner"] == "Planner"
+        assert result["instructions"] and "stops" not in result
+        submitted = json.loads(result["input"])
+        assert submitted["question"] == payload["question"]
+        assert submitted["profile"]["area"] == city
+    payload["profile"]["location_confirmed"] = False
+    assert answer_request(payload, inspect_planner)[0] == 400

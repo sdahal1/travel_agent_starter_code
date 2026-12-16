@@ -6,14 +6,30 @@ import os
 from agents import HandoffOutputItem, OpenAIResponsesModel
 from openai import AsyncOpenAI
 
-from planner_tools import make_state
+from planner_tools import make_state, trip_input
 from practice_model import PracticeModel
 import workshop
+
+
+def inspect_planner(question, trip):
+    # Create the learner's planner without calling a model or any specialist.
+    planner = workshop.make_planner(PracticeModel())
+    state = trip_input(question, trip)
+    return {
+        "mode": "inspect", "planner": planner.name,
+        "instructions": planner.instructions, "input": state.prompt,
+        "answer": "Planner created. Compare its instructions with the submitted trip. No model ran.",
+    }
 
 
 async def run_plan(state, model, mode):
     # The learner defines the team and starts the SDK runner in workshop.py.
     planner = workshop.build_team(model)
+    if mode == "live":
+        # Keep the team you built. Replace the sample lookups before the first turn.
+        from live_research import configure_live_team, run_research
+        configure_live_team(planner, state)
+        return await run_research(planner, state, workshop.run_team, workshop.organize_trip)
     # Omitting model= in a learner's Agent would select an online default.
     # Check every connected agent before the first turn can start.
     if mode == "practice":
@@ -41,7 +57,7 @@ async def run_plan(state, model, mode):
             or sorted(route[1::2]) != sorted(expected)):
         raise RuntimeError("The team did not finish one round trip per specialist.")
 
-    # Prices and sources come from actual tool records, even in live mode.
+    # In practice mode, all the prices and sources come from the offline tools.
     plan = workshop.organize_trip(state)
     return {
         "mode": mode, "route": route, "answer": result.final_output,
@@ -62,12 +78,12 @@ def practice_answer(question, trip):
 
 
 def live_answer(question, trip):
-    # Check catalog coverage before opening a client or spending API credit.
-    state = make_state(question, trip)
+    # Send the supplied trip to the live team without consulting the practice catalog.
+    state = trip_input(question, trip)
 
     async def request():
         # Each HTTP request has its own event loop. Close its client before that loop ends.
-        async with AsyncOpenAI(max_retries=0, timeout=45) as client:
+        async with AsyncOpenAI(max_retries=0, timeout=90) as client:
             model = OpenAIResponsesModel(os.environ["OPENAI_MODEL"], client)
             return await run_plan(state, model, "live")
 

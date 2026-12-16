@@ -57,6 +57,7 @@ def answer_request(payload, answer=fixture_answer):
     if answer is fixture_answer:
         return 200, fixture_answer()
     try:
+        # In --inspect mode, answer is the inspect_planner function.
         return 200, answer(question.strip(), trip)
     except UnknownDestination as error:
         # Ask the traveler to use one of the cities in the local catalog.
@@ -87,7 +88,12 @@ class LabHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         # The page checks which mode is running through /health.
         if self.path == "/health":
-            self.send_json(200, {"ok": True, "mode": self.mode})
+            # Tell the form which services are connected. Never send credentials.
+            integrations = []
+            if self.mode == "live":
+                from travel_tools import available_integrations
+                integrations = available_integrations()
+            self.send_json(200, {"ok": True, "mode": self.mode, "integrations": integrations})
         elif self.path in ASSETS:
             name, media_type = ASSETS[self.path]
             self.send_data(200, (ROOT / "ui" / name).read_bytes(), media_type)
@@ -122,28 +128,39 @@ class LabHandler(BaseHTTPRequestHandler):
             # Validate the trip and run the answer function chosen at startup.
             status, response = answer_request(payload, self.answer)
         except NotImplementedError:
-            status, response = 409, {"error": "Finish lessons 1–6 in workshop.py, then restart the server."}
+            step = "Lesson 1" if self.mode == "inspect" else "Lessons 1–6"
+            status, response = 409, {"error": f"Finish {step} in workshop.py, then restart the server."}
         except Exception as error:
             # Preserve the error type for debugging. Never log the trip, model input or key.
             self.log_error("Planner stopped (%s)", type(error).__name__)
             status = 502
-            response = {"error": (
-                "The live planner could not finish. Check model access, credit and the team’s handoffs."
-                if self.mode == "live" else
-                "The team could not complete the trip. Run the offline tests and check each handoff."
-            )}
+            message = "Check workshop.py, run the offline test for this lesson and restart the server."
+            if self.mode == "live":
+                message = "Live research could not finish. Check model access, web search and the handoffs. Try again."
+                # Explain billing, authentication and temporary failures without exposing API errors.
+                if getattr(error, "code", None) in {"credit_balance_exhausted", "insufficient_quota"}:
+                    message = "This OpenAI project has no API credit available. Check billing or restart with --practice."
+                elif getattr(error, "status_code", None) == 401:
+                    message = "OpenAI rejected the key. Check your private .env and restart the server."
+                elif getattr(error, "status_code", None) == 429:
+                    message = "The API is busy or has reached a limit. Wait a moment before trying again."
+            response = {"error": message}
         self.send_json(status, response)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--inspect", action="store_true", help="Run only make_planner and inspect its inputs")
     modes.add_argument("--practice", action="store_true", help="Use the SDK with the local practice model")
     modes.add_argument("--live", action="store_true", help="Use your OpenAI project and API credit")
     args = parser.parse_args()
     # The starter page works even before the first workshop function is written.
     mode, answer = "fixture", fixture_answer
-    if args.practice:
+    if args.inspect:
+        from planner import inspect_planner
+        mode, answer = "inspect", inspect_planner
+    elif args.practice:
         from planner import practice_answer
         mode, answer = "practice", practice_answer
     elif args.live:
