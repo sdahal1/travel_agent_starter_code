@@ -1,0 +1,106 @@
+/* The same colors carry through the form, route and final itinerary. */
+:root {
+  color-scheme: light;
+  --ink: #172f24;
+  --muted: #4c6256;
+  --page: #f8f9ef;
+  --paper: #fffef7;
+  --line: #a9baaa;
+  --accent: #1c533b;
+  --wash: #e2eee1;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--page);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+main { max-width: 74rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+header { border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; padding-bottom: 1.125rem; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.2; letter-spacing: -.025em; }
+h1 { font-size: clamp(1.75rem, 4vw, 2.125rem); }
+h2 { margin-bottom: 1rem; }
+h3, h4 { font-size: 1.125rem; }
+p { margin: .5rem 0 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+ol { margin: 0; padding: 0; list-style: none; }
+#mode, #state, small { color: var(--muted); }
+#state.error { color: #922534; font-weight: 600; }
+
+/* Keep each half within its own column, even with a long source address. */
+.workspace, .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.workspace { gap: clamp(1.5rem, 4vw, 3rem); }
+.pair { gap: .875rem; align-items: end; }
+label { display: block; font-weight: 600; margin-bottom: .875rem; }
+input:not([type=checkbox]), textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: .625rem .75rem;
+  margin-top: .3rem;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: inherit;
+  font: 400 1rem/1.45 system-ui, sans-serif;
+}
+textarea { resize: vertical; }
+.confirmation { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; }
+button {
+  min-height: 3rem;
+  padding: .625rem 1.25rem;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  background: var(--accent);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: #123d2b; }
+button:disabled { opacity: .65; cursor: wait; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* Match each handoff with its return to the planner. */
+#result { overflow-wrap: anywhere; }
+#answer { white-space: pre-wrap; }
+#route, #plan { margin-top: 1.5rem; }
+#handoffs { margin-top: .875rem; }
+#handoffs li {
+  display: grid;
+  grid-template-columns: auto minmax(1rem, 1fr) minmax(7rem, 1.2fr) minmax(1rem, 1fr) auto;
+  align-items: center;
+  text-align: center;
+  gap: .25rem;
+  color: var(--muted);
+  font-size: .9375rem;
+}
+#handoffs li + li { margin-top: .45rem; }
+#handoffs strong { background: var(--wash); color: var(--accent); padding: .375rem .25rem; border-radius: 6px; }
+#handoffs span:nth-child(even) { font-size: 1.25rem; color: var(--accent); }
+
+/* A stop stays together as a single, readable entry in the itinerary. */
+.heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .25rem .75rem; }
+#total, #stops strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+#stops li { margin-top: .75rem; padding: 1rem 1.125rem; border-radius: 9px; border: 1px solid var(--line); background: var(--paper); }
+#stops .heading:first-child { color: var(--muted); font-size: .9375rem; margin-bottom: .4rem; }
+#stops .heading:first-child span:first-child { font-weight: 600; }
+#stops small { display: block; margin-top: .4rem; font-size: .875rem; }
+.return { display: none; }
+
+/* On a phone, put the reply below the form and offer a shortcut back. */
+@media (max-width: 52rem) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  main { max-width: 40rem; }
+  button { width: 100%; }
+  #result { padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  #form-title, #answer-title { scroll-margin-top: 1.25rem; }
+  .return { display: inline-flex; align-items: center; min-height: 3rem; margin-top: .75rem; }
+}
+@media (max-width: 23rem) {
+  .pair { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #handoffs li { font-size: .875rem; }
+}

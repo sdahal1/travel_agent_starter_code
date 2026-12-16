@@ -1,0 +1,9 @@
+# Keep secrets, local packages and generated test files on your computer.
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Travel research lab</title>
+  <link rel="stylesheet" href="/style.css">
+  <!-- Wait for the form to exist before app.js looks for its fields. -->
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Travel research lab</h1>
+      <p id="mode" role="status">Checking the local server…</p>
+    </header>
+
+    <div class="workspace">
+      <!-- Each name matches a field in the request that Python expects. -->
+      <form id="trip" aria-labelledby="form-title">
+        <h2 id="form-title">Plan a trip</h2>
+        <div class="pair">
+          <label>City or area <input name="area" value="York" required maxlength="100"></label>
+          <label>Country <input name="country" value="United Kingdom" required maxlength="100"></label>
+        </div>
+        <label class="confirmation">
+          <input name="location_confirmed" type="checkbox" required>
+          I confirm this is the place I mean.
+        </label>
+        <div class="pair">
+          <label>Start date <input name="start_date" type="date" required></label>
+          <label>End date <input name="end_date" type="date" required></label>
+        </div>
+        <div class="pair">
+          <label>Budget <input name="budget" value="£100" required maxlength="120"></label>
+          <label>Interests <input name="interests" value="Museums, Comedy" maxlength="200"></label>
+        </div>
+        <div class="pair">
+          <label>Dietary needs <input name="dietary_needs" value="Gluten-free" maxlength="200"></label>
+          <label>Mobility preferences <input name="mobility_preference" value="Step-free access" maxlength="200"></label>
+        </div>
+        <label>Travel question
+          <textarea name="question" required maxlength="500" rows="3">Find a gluten-free lunch, a comedy show and a free museum.</textarea>
+        </label>
+        <button type="submit" disabled>Research my trip</button>
+      </form>
+
+      <!-- The same result area serves the fixed reply and the planner modes. -->
+      <section id="result" aria-labelledby="answer-title">
+        <h2 id="answer-title" tabindex="-1">Research result</h2>
+        <p id="state" role="status">Submit a trip to see a response.</p>
+        <p id="answer"></p>
+        <!-- Only show these sections when the server returns a plan. -->
+        <section id="route" hidden>
+          <h3>Who handled the request?</h3>
+          <ol id="handoffs" aria-label="Specialist handoffs"></ol>
+        </section>
+        <section id="plan" hidden>
+          <div class="heading">
+            <h3 id="destination"></h3>
+            <strong id="total"></strong>
+          </div>
+          <ol id="stops" aria-label="Suggested stops"></ol>
+        </section>
+        <a class="return" href="#form-title">Edit the trip</a>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
