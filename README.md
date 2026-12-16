@@ -98,7 +98,7 @@ git switch -
 
 After Lesson 6 or 8 you can try the same tools with an OpenAI model. This uses paid API requests, sends the sample trip to OpenAI and can produce a different route or fail a check. Use fictional details. The lookup data remains local and fictional.
 
-Copy `.env.example` to `.env` in this folder. Set `OPENAI_API_KEY` and choose an `OPENAI_MODEL` your project can use. Keep this file private. Never put a key in the browser, a screenshot, a Git commit or a chat.
+Follow [the secure setup guide](docs/LIVE_MODEL.md) to create your own ignored `.env` in this folder. Keep this file private. Never put a key in the browser, a screenshot, a Git commit or a chat.
 
 ```sh
 # Start the live planner only if you want to use your API credit.
