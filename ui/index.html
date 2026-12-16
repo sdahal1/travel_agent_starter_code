@@ -13,6 +13,9 @@
     <header>
       <h1>Travel research lab</h1>
       <p id="mode" role="status">Checking the local server…</p>
+      <!-- The server lists only the extra research services that are enabled. -->
+      <p id="integrations" hidden></p>
+      <p id="weather-credit" hidden>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</p>
     </header>
 
     <div class="workspace">
@@ -42,6 +45,7 @@
         <label>Travel question
           <textarea name="question" required maxlength="500" rows="3">Find a gluten-free lunch, a comedy show and a free museum.</textarea>
         </label>
+        <p id="live-note" hidden>Submitting sends your trip details to OpenAI and may use connected search services. Leave out personal identifiers.</p>
         <button type="submit" disabled>Research my trip</button>
       </form>
 
@@ -49,7 +53,18 @@
       <section id="result" aria-labelledby="answer-title">
         <h2 id="answer-title" tabindex="-1">Research result</h2>
         <p id="state" role="status">Submit a trip to see a response.</p>
+        <!-- The server sends one final reply, so there is no percentage to show. -->
+        <progress id="research" aria-label="Live research in progress" hidden></progress>
         <p id="answer"></p>
+        <!-- Lesson 1 lets you compare the planner's job with the trip it receives. -->
+        <section id="inspection" hidden>
+          <h3 id="planner"></h3>
+          <h4>Instructions</h4>
+          <pre><code id="instructions"></code></pre>
+          <h4>Trip input · JSON</h4>
+          <pre><code id="input"></code></pre>
+          <p>Change the city or question and submit again. Which part of the input changed? Did the instructions change?</p>
+        </section>
         <!-- Only show these sections when the server returns a plan. -->
         <section id="route" hidden>
           <h3>Who handled the request?</h3>
@@ -61,6 +76,10 @@
             <strong id="total"></strong>
           </div>
           <ol id="stops" aria-label="Suggested stops"></ol>
+        </section>
+        <section id="gaps" aria-labelledby="gaps-title" hidden>
+          <h3 id="gaps-title">What still needs checking</h3>
+          <ul id="missing"></ul>
         </section>
         <a class="return" href="#form-title">Edit the trip</a>
       </section>

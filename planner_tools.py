@@ -15,14 +15,22 @@ class State:
     trip: TravelerProfile
     prompt: str
     findings: list[dict] = field(default_factory=list)
+    # Live sources belong to one specialist on one trip. Never reuse another trip's URLs.
+    sources: dict[str, set[str]] = field(default_factory=dict)
+    gaps: list[dict] = field(default_factory=list)
 
 
 def make_state(question: str, trip: TravelerProfile) -> State:
-    # A missing listing should never turn into a recommendation for another city.
+    # Only offline practice is limited to our two sample cities.
     if trip.country.casefold() not in {"united kingdom", "uk", "gb", "england"} or (
         trip.area.casefold() not in {"york", "london"}
     ):
         raise UnknownDestination("The fictional catalog covers York and London in the United Kingdom. Try either city.")
+    return trip_input(question, trip)
+
+
+def trip_input(question: str, trip: TravelerProfile) -> State:
+    # Live research and Lesson 1 can start with any confirmed destination.
     # The model gets JSON text. The tools get the original checked dates in state.trip.
     prompt = json.dumps(
         {"question": question, "profile": trip.model_dump(mode="json")},

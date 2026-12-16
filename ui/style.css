@@ -27,6 +27,9 @@ a { color: var(--accent); text-underline-offset: .2em; }
 ol { margin: 0; padding: 0; list-style: none; }
 #mode, #state, small { color: var(--muted); }
 #state.error { color: #922534; font-weight: 600; }
+#integrations, #weather-credit, #live-note { font-size: .9375rem; overflow-wrap: anywhere; }
+#live-note { color: var(--muted); margin-bottom: 1rem; }
+#research { width: 100%; height: .6rem; margin-top: 1rem; accent-color: var(--accent); }
 
 /* Keep each half within its own column, even with a long source address. */
 .workspace, .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -67,7 +70,21 @@ button:disabled { opacity: .65; cursor: wait; }
 /* Match each handoff with its return to the planner. */
 #result { overflow-wrap: anywhere; }
 #answer { white-space: pre-wrap; }
-#route, #plan { margin-top: 1.5rem; }
+#inspection, #route, #plan, #gaps { margin-top: 1.5rem; }
+
+/* Keep the indentation of the submitted JSON, even on a narrow screen. */
+#inspection h4 { font-size: 1rem; margin-top: 1rem; }
+#inspection pre {
+  margin: .5rem 0 1rem;
+  padding: 1rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: .9375rem/1.55 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#inspection p { padding-left: 1rem; border-left: 3px solid var(--accent); }
 #handoffs { margin-top: .875rem; }
 #handoffs li {
   display: grid;
@@ -89,6 +106,15 @@ button:disabled { opacity: .65; cursor: wait; }
 #stops .heading:first-child { color: var(--muted); font-size: .9375rem; margin-bottom: .4rem; }
 #stops .heading:first-child span:first-child { font-weight: 600; }
 #stops small { display: block; margin-top: .4rem; font-size: .875rem; }
+
+/* Put citations beside their suggestions. Keep incomplete research separate. */
+.sources { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: .625rem; border-top: 1px solid var(--line); }
+.sources a { display: block; padding: .675rem 0; max-width: 100%; font-size: .9375rem; font-weight: 600; }
+.sources a:hover { text-decoration-thickness: 2px; }
+#gaps { padding: 1rem 1.125rem; background: #fff3db; border-left: 4px solid #936220; }
+#missing { margin: .75rem 0 0; padding: 0; list-style: none; }
+#missing li + li { margin-top: .75rem; }
+#missing p { margin-top: .125rem; }
 .return { display: none; }
 
 /* On a phone, put the reply below the form and offer a shortcut back. */
